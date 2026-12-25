@@ -25,7 +25,8 @@
 - 2026-12-25 依據 `webapp-kit` 最新範本與 `TASTE.md`、`design.md`、`publishing.md` 建立，並內建 `docs/WEBAPP-RULES.md` 快照。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 清單與公開目錄佇列狀態將於發布收尾階段更新並補記於此。
+- **Local 清單**：已透過 `node tools/catalog.mjs --add brain-pulse "60 秒專注體溫計"` 寫入 `catalog.local`；`catalog.mjs --refresh` 因本機 `4417` 服務未啟動而回傳 `fetch failed`，待啟動服務後刷新。
+- **GitHub 公開目錄（`webApps`）**：已透過投遞箱 `node tools/publish-app.mjs brain-pulse --sync --queue` 排入佇列（`id: 7`、`version: v001`、`sha: 6169354b3b9eb9c42976299b559e54fbf5e53170`、`status: pending`），交由 `webApps` 專屬窗口批次消化。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -37,9 +38,9 @@ node tools/smoke.mjs
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/brain-pulse`（分支 `main` 根目錄 Pages）
+- 儲存庫：`https://github.com/peterkuo/brain-pulse`（公開，`main` 分支根目錄 Pages，`https_enforced: true`）
 - 正式網址：`https://peterkuo.github.io/brain-pulse/`
-- 發布與部署狀態待推送驗收後補記。
+- 部署查證（2026-12-25）：GitHub Pages API 確認提交 `6169354b3b9eb9c42976299b559e54fbf5e53170` 部署 `status: built`（耗時 47.7s，`error: null`，`updated_at: 2026-12-25T08:28:33Z`）；本機對 `peterkuo.github.io` 直接 HTTPS 請求逾時（未完成線上 HTTP 200 實連抽檢，待網路可達環境補驗）。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：**17/17 PASS**（18 語系、單檔離線、雙快取更新隔離、GoatCounter 隱私範圍、歷史封存安全性、preview 白名單、零孤兒互動控件、僅用安全 `localStorage` 方法）

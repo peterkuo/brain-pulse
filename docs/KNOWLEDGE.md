@@ -46,4 +46,4 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- `2026-12-25`｜完成 `brain-pulse` v001 Beta 初版架構設計與實作建立，待自動化驗收與發布。
+- `2026-12-25`｜已完成 `brain-pulse` v001 Beta 初版建立、全套自動化驗收（`verify.mjs` 17/17、`stability-lint` 0 err/warn、`stability-smoke` 5/5、`smoke.mjs` PASS）、GitHub 建倉推送（`6169354`）、Pages 部署（API `built`）、`catalog.local` 登記與公開目錄佇列投遞（`id: 7`）。
