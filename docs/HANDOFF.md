@@ -1,0 +1,54 @@
+# 專案交接（`brain-pulse`）
+
+> 最後更新：2026-12-25｜負責窗口：`62c7956d-07ec-43e1-a32b-89bf32445191`｜狀態：`v001 · Beta`（開發驗收與發布中）
+
+## 目標與使用情境
+- **產品名稱**：60 秒專注體溫計 / Brain Pulse（排程 #11/12）
+- **核心定位**：將「猩猩測試（順序短閃記憶 Chimp Test）」、「視覺反應時（ms）」與「方向抑制（Eriksen Flanker 箭頭）」壓縮為每日 1 分鐘清醒度自測，綁定習慣錨點（起床後／喝咖啡前／喝咖啡後／自由），並提供 14/30 天趨勢折線圖、個人最佳紀錄與單項獨立練習（強化猩猩連刷）。
+- **裝置策略**：全裝置支援，手機單手直握優先（≥ 44px 觸控區、猩猩測試 4×5 網格、`pointerdown` 低延遲計時）；桌面支援鍵盤 `Space` / `Enter` / `←` `→` / `A` `D` / `Esc` / `?` / `Ctrl+S`。
+
+## 使用者已確認的偏好、專案例外及原因
+- 使用者明確授權直接開工、完整自動化驗收、本機 Git 提交、建倉推送並啟用 GitHub Pages（`v001 · Beta`）、投遞公開目錄佇列、收尾並 archive。
+- **R053 分享鍵歸類**：成果／互動／自測型工具 → 放置於首頁趨勢卡右上角與結算畫面主按鈕。
+- **Beta 標記**：`version.js` 維持 `const RELEASE = 'v001';`，頁首純文字顯示 `v001 · Beta by TaiOne`。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心檔案：`index.html`、`style.css`、`app.js`、`locales.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`version.js`、`manifest.webmanifest`
+- 儲存鍵：`brain-pulse.language`（語系偏好）、`brain-pulse.data`（`schemaVersion: 1`，含 `prefs`、`best`、`history` 最多 120 筆）。全程 `try/catch` 且僅使用 `getItem` / `setItem` / `removeItem`，相容歷史封存隔離。
+- 快取：`sw.js` 採 `browser`（連網自動檢查更新）與 `manual`（主畫面安裝版手動更新）雙快取隔離，並對測試進行中狀態（`window.__bpIsActive()`）保護不意外重整。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/offline.mjs` 產生零 CDN 單檔 `offline.html`（內嵌完整樣式、程式與 MIT 授權全文，保留 `#otherApps` 與 `#feedback` 連結白名單）。
+- 所有圖示（`tools/icons.mjs` 產製 180/192/512 PNG）、SVG、音效與程式碼皆為原創自製（見 `docs/RIGHTS.md`）。
+
+## 本次更新的通用偏好與範本同步狀態
+- 2026-12-25 依據 `webapp-kit` 最新範本與 `TASTE.md`、`design.md`、`publishing.md` 建立，並內建 `docs/WEBAPP-RULES.md` 快照。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- Local 清單與公開目錄佇列狀態將於發布收尾階段更新並補記於此。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+node tools/icons.mjs
+node tools/prepare-preview.mjs
+node tools/preview.mjs
+node --test tools/verify.mjs
+node tools/smoke.mjs
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 儲存庫：`https://github.com/peterkuo/brain-pulse`（分支 `main` 根目錄 Pages）
+- 正式網址：`https://peterkuo.github.io/brain-pulse/`
+- 發布與部署狀態待推送驗收後補記。
+
+## 已測項目與結果、實機待測項目
+- `node --test tools/verify.mjs`：**17/17 PASS**（18 語系、單檔離線、雙快取更新隔離、GoatCounter 隱私範圍、歷史封存安全性、preview 白名單、零孤兒互動控件、僅用安全 `localStorage` 方法）
+- `node tools/stability-lint.mjs brain-pulse`：**PASS（0 error, 0 warn）**
+- `node tools/stability-smoke.mjs brain-pulse`：**PASS（5/5 gates）**
+- `node tools/smoke.mjs`：**PASS**（桌面 `1280×800`、手機 `390×844` 無水平溢位、猩猩連刷點 1 遮蓋、視覺反應／方向抑制／60s 每日流程、`localStorage` 重整還原、`file://` 單檔離線互動、0 console/page error）
+- **待實機驗證**：iPhone Safari / Android Chrome 主畫面獨立視窗、觸控延遲與單手大拇指長期連刷手感、音效開關與跨裝置比較。
+
+## 已知限制與下一步
+- **CI workflow 略過**：本機 `gh` OAuth token 未含 `workflow` scope，已移除範本 `.github/workflows/verify.yml`，目前改由本機自動化測試把關。
+- **Beta 轉正待辦**：其餘 14 語系翻譯精校、實機 iOS/Android 觸控延遲與單手大拇指手感實測、5 角色黑盒假人驗貨（Persona QA）。
+- **未來可選功能**：猩猩連刷自選起始等級（例如直接從 Lv 6 起跳）、每日自測趨勢匯出 CSV。
