@@ -1,6 +1,6 @@
 # 專案交接（`brain-pulse`）
 
-> 最後更新：2026-12-25｜負責窗口：`62c7956d-07ec-43e1-a32b-89bf32445191`｜狀態：`v001 · Beta`（開發驗收與發布中）
+> 最後更新：2026-12-26｜負責窗口：`auto-rem-brain-pulse`｜狀態：`v002 · Beta`（已完成 `docs/REVIEW.md` Top 3 與關鍵 Bug 修繕並推送）
 
 ## 目標與使用情境
 - **產品名稱**：60 秒專注體溫計 / Brain Pulse（排程 #11/12）
@@ -10,7 +10,12 @@
 ## 使用者已確認的偏好、專案例外及原因
 - 使用者明確授權直接開工、完整自動化驗收、本機 Git 提交、建倉推送並啟用 GitHub Pages（`v001 · Beta`）、投遞公開目錄佇列、收尾並 archive。
 - **R053 分享鍵歸類**：成果／互動／自測型工具 → 放置於首頁趨勢卡右上角與結算畫面主按鈕。
-- **Beta 標記**：`version.js` 維持 `const RELEASE = 'v001';`，頁首純文字顯示 `v001 · Beta by TaiOne`。
+- **Beta 標記**：`version.js` 維持 `const RELEASE = 'v002';`，頁首純文字顯示 `v002 · Beta by TaiOne`。
+- **v002 修繕摘要（依 `docs/REVIEW.md`）**：
+  1. **換關 1.2 秒防誤觸緩衝＋不跳秒計時**：`enterDailyPhase()` 進入 Reaction / Flanker 前加入 1.2s 鎖定緩衝（`state-prep` / `flanker.locked`）防止大拇指慣性搶跑；每日計時器改顯示本關剩餘秒數，消除 Reaction 提早完成造成的跳秒。
+  2. **封堵放空拿 24 分與 `0ms` 髒資料**：`scoreChimp` / `scoreReaction` / `scoreFlanker` 零作答回傳 `0`；`finishDaily()` 若任一關零有效作答標記為未完成，不寫入 `history` 與 `best` 並停用分享鍵；Solo Chimp 零過關顯示 `--` 而非 `Lv 4`。
+  3. **習慣錨點對比儀表板＋圖例＋分享洞見**：首頁 `.trend-card > .stats-row` 移除與 `.practice-grid` 重複的 PB，升級為「起床後／喝咖啡前／喝咖啡後（含咖啡前後差值徽章）」對比，趨勢圖補上圓點顏色與平均線圖例，分享文案自動帶入咖啡前後差值。
+  4. **釋放干擾延遲＋結算主次重排＋介面微調**：`#resFlankerSub` 顯示 `flankerCost`（ms）；結算頁 `#resultHome` 升為主綠按鈕，`#resultShare` 與 `#resultRetry` 並列次要列；移除 `#practiceChimp.featured` 漸層、修正每日模式 `.chimp-toolbar` 置中、優化窄螢幕頂列與 44px 熱區（R100）、升級 `#toast` 為 Popover API Top Layer（R098）、名詞直白化（專注箭頭 / Arrow Focus）並同步 18 語系與單檔 `offline.html`。
 
 ## 檔案分工、資料保存、版本與快取機制
 - 核心檔案：`index.html`、`style.css`、`app.js`、`locales.js`、`site.js`、`download.js`、`versions.js`、`sw.js`、`version.js`、`manifest.webmanifest`
@@ -43,10 +48,10 @@ node tools/smoke.mjs
 - 部署查證（2026-12-25）：GitHub Pages API 確認提交 `6169354b3b9eb9c42976299b559e54fbf5e53170` 部署 `status: built`（耗時 47.7s，`error: null`，`updated_at: 2026-12-25T08:28:33Z`）；本機對 `peterkuo.github.io` 直接 HTTPS 請求逾時（未完成線上 HTTP 200 實連抽檢，待網路可達環境補驗）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：**17/17 PASS**（18 語系、單檔離線、雙快取更新隔離、GoatCounter 隱私範圍、歷史封存安全性、preview 白名單、零孤兒互動控件、僅用安全 `localStorage` 方法）
-- `node tools/stability-lint.mjs brain-pulse`：**PASS（0 error, 0 warn）**
-- `node tools/stability-smoke.mjs brain-pulse`：**PASS（5/5 gates）**
-- `node tools/smoke.mjs`：**PASS**（桌面 `1280×800`、手機 `390×844` 無水平溢位、猩猩連刷點 1 遮蓋、視覺反應／方向抑制／60s 每日流程、`localStorage` 重整還原、`file://` 單檔離線互動、0 console/page error）
+- `node --test tools/verify.mjs`（v002）：**17/17 PASS**（18 語系、單檔離線、雙快取更新隔離、GoatCounter 隱私範圍、歷史封存安全性、preview 白名單、零孤兒互動控件、僅用安全 `localStorage` 方法）
+- `node tools/smoke.mjs`（v002）：**PASS**（桌面 `1280×800`、手機 `390×844` 無水平溢位、習慣錨點對比與咖啡差值驗證、猩猩連刷點 1 遮蓋、視覺反應／專注箭頭／60s 每日流程、`localStorage` 重整還原、`file://` 單檔離線互動、0 console/page error）
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs brain-pulse`（v002）：**PASS（0 error, 0 warn）**
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs brain-pulse`（v002）：**PASS（5/5 gates）**
 - **待實機驗證**：iPhone Safari / Android Chrome 主畫面獨立視窗、觸控延遲與單手大拇指長期連刷手感、音效開關與跨裝置比較。
 
 ## 已知限制與下一步

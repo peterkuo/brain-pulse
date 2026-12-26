@@ -78,18 +78,19 @@ body {
 .brand {
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
 }
 .brand strong {
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 #versionMeta {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--muted);
   white-space: nowrap;
   user-select: text;
@@ -121,10 +122,10 @@ button:active { filter: brightness(0.93); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 #language {
-  min-width: max(7.4rem, 112px);
-  max-width: 10.5rem;
+  min-width: max(6.2rem, 96px);
+  max-width: 9.2rem;
   padding-inline: 8px 20px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -294,6 +295,18 @@ main {
   color: var(--ink);
   font-weight: 500;
 }
+.secondary-cta.share-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.secondary-cta.share-inline svg { width: 16px; height: 16px; }
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:disabled:hover { border-color: transparent; }
 
 /* Practice section */
 .section-head {
@@ -329,10 +342,6 @@ main {
   justify-content: space-between;
   gap: 6px;
   text-align: start;
-}
-.practice-card.featured {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 78%);
 }
 .practice-icon {
   color: var(--accent);
@@ -383,7 +392,7 @@ main {
 }
 .seg-btn {
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 0.82rem;
   background: transparent;
@@ -398,13 +407,13 @@ main {
   box-shadow: 0 1px 2px rgba(38, 48, 43, 0.08);
 }
 #trendFilter {
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 20px 4px 8px;
   font-size: 0.82rem;
   max-width: 9rem;
 }
 .ghost-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   background: transparent;
   border: 1px solid var(--line);
@@ -439,6 +448,37 @@ main {
   pointer-events: none;
 }
 
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid #4a6b5d;
+  display: inline-block;
+}
+.legend-dot.pre { border-color: var(--amber); }
+.legend-dot.post { border-color: var(--accent); }
+.legend-dot.other { border-color: #4a6b5d; }
+.legend-line {
+  width: 14px;
+  height: 0;
+  border-top: 1.5px dashed var(--amber);
+  display: inline-block;
+}
+
 .stats-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -460,6 +500,26 @@ main {
 .stat-cell strong {
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
+}
+.stat-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.delta-badge {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.delta-badge.neg {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .log-wrap {
@@ -546,7 +606,7 @@ main {
   text-align: end;
 }
 .text-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   background: transparent;
   border: 1px solid var(--line);
@@ -595,6 +655,9 @@ main {
   gap: 8px;
   min-height: 32px;
 }
+#chimpPrompt {
+  flex: 1;
+}
 .lives-dots {
   display: inline-flex;
   gap: 6px;
@@ -612,7 +675,7 @@ main {
   border: 1.5px solid var(--line);
 }
 .chip-btn {
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 0.78rem;
   border: 1px solid var(--line);
@@ -699,6 +762,12 @@ main {
   -webkit-user-select: none;
   touch-action: manipulation;
   transition: background-color 80ms ease, border-color 80ms ease;
+}
+.reaction-pad.state-prep {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
 }
 .reaction-pad.state-wait {
   background: var(--amber-soft);
@@ -788,6 +857,12 @@ main {
   width: 100%;
   height: 100%;
   stroke-width: 2.5;
+}
+.flanker-prep-note {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
 }
 .flanker-feedback {
   min-height: 20px;
@@ -921,11 +996,12 @@ main {
   gap: 8px;
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer via Popover API with fixed fallback, never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  inset: auto auto max(20px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   background: var(--ink);
   color: var(--surface);
@@ -938,6 +1014,10 @@ main {
   max-width: calc(100vw - 32px);
   text-align: center;
   z-index: 40;
+  overflow: visible;
+}
+.toast:popover-open {
+  display: block;
 }
 .toast.show {
   opacity: 1;
@@ -1028,8 +1108,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
 /* Narrow phone tweaks */
 @media (max-width: 400px) {
-  .brand strong { font-size: 0.98rem; }
-  #language { min-width: 7.4rem; font-size: 0.85rem; }
+  .brand strong { font-size: 0.96rem; }
+  #versionMeta { font-size: 0.7rem; }
+  #language { min-width: 5.8rem; max-width: 7.4rem; font-size: 0.82rem; }
   .anchor-pill { font-size: 0.72rem; padding: 5px 2px; }
   .practice-card { padding: 10px 8px; }
   .practice-copy strong { font-size: 0.82rem; }
@@ -1050,7 +1131,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
     <header class="topbar">
       <div class="brand">
         <strong id="appTitle">Brain Pulse</strong>
-        <small id="versionMeta" dir="ltr"><span id="version">v001 · Beta</span> <span class="author-tag">by TaiOne</span></small>
+        <small id="versionMeta" dir="ltr"><span id="version">v002 · Beta</span> <span class="author-tag">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <select id="language" aria-label="Language"></select>
@@ -1115,7 +1196,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <span class="section-note" data-text="practiceHint">Single-thumb quick drills</span>
           </div>
           <div class="practice-grid">
-            <button id="practiceChimp" type="button" class="practice-card featured">
+            <button id="practiceChimp" type="button" class="practice-card">
               <div class="practice-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
               </div>
@@ -1138,7 +1219,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </div>
               <div class="practice-copy">
-                <strong data-text="modeFlanker">Flanker</strong>
+                <strong data-text="modeFlanker">Arrow Focus</strong>
                 <small id="bestFlankerLabel" dir="ltr">--%</small>
               </div>
             </button>
@@ -1174,18 +1255,28 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
             <p id="chartEmpty" class="chart-empty" data-text="chartEmpty">Complete your first 60s check to plot your daily focus curve.</p>
           </div>
 
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><i class="legend-dot pre"></i><span data-text="anchorPreCoffee">Pre-coffee</span></span>
+            <span class="legend-item"><i class="legend-dot post"></i><span data-text="anchorPostCoffee">Post-coffee</span></span>
+            <span class="legend-item"><i class="legend-dot other"></i><span data-text="legendOther">Wake / Anytime</span></span>
+            <span class="legend-item"><i class="legend-line"></i><span data-text="legendAvg">Avg</span></span>
+          </div>
+
           <div class="stats-row">
             <div class="stat-cell">
-              <span data-text="pbChimp">Best Chimp</span>
-              <strong id="pbChimpVal" dir="ltr">--</strong>
+              <span data-text="anchorWake">Wake</span>
+              <strong id="avgWakeVal" dir="ltr">--</strong>
             </div>
             <div class="stat-cell">
-              <span data-text="pbReaction">Fastest RT</span>
-              <strong id="pbReactionVal" dir="ltr">--</strong>
+              <span data-text="anchorPreCoffee">Pre-coffee</span>
+              <strong id="avgPreCoffeeVal" dir="ltr">--</strong>
             </div>
             <div class="stat-cell">
-              <span data-text="pbFlanker">Best Flanker</span>
-              <strong id="pbFlankerVal" dir="ltr">--</strong>
+              <span data-text="anchorPostCoffee">Post-coffee</span>
+              <div class="stat-val-row">
+                <strong id="avgPostCoffeeVal" dir="ltr">--</strong>
+                <em id="coffeeDeltaBadge" class="delta-badge" dir="ltr" hidden></em>
+              </div>
             </div>
           </div>
 
@@ -1205,7 +1296,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
           <div class="session-phases" id="phaseStepper">
             <span class="step-pill" data-phase="chimp">1 <span data-text="stepChimp">Memory</span></span>
             <span class="step-pill" data-phase="reaction">2 <span data-text="stepReaction">Reaction</span></span>
-            <span class="step-pill" data-phase="flanker">3 <span data-text="stepFlanker">Inhibition</span></span>
+            <span class="step-pill" data-phase="flanker">3 <span data-text="stepFlanker">Arrows</span></span>
           </div>
           <div class="session-right">
             <span id="sessionTimer" class="session-timer" dir="ltr">60s</span>
@@ -1317,19 +1408,19 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
               <small id="resReactionSub" dir="ltr"></small>
             </div>
             <div class="breakdown-cell">
-              <span data-text="stepFlanker">Inhibition</span>
+              <span data-text="stepFlanker">Arrows</span>
               <strong id="resFlankerVal" dir="ltr">--</strong>
               <small id="resFlankerSub" dir="ltr"></small>
             </div>
           </div>
 
           <div class="result-actions">
-            <button id="resultShare" type="button" class="primary-cta">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg>
-              <span data-text="shareResult">Share result</span>
-            </button>
+            <button id="resultHome" type="button" class="primary-cta" data-text="backTrend">View trend</button>
             <div class="result-sub-actions">
-              <button id="resultHome" type="button" class="secondary-cta" data-text="backTrend">View trend</button>
+              <button id="resultShare" type="button" class="secondary-cta share-inline">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg>
+                <span data-text="shareResult">Share result</span>
+              </button>
               <button id="resultRetry" type="button" class="secondary-cta" data-text="runAgain">Check again</button>
             </div>
           </div>
@@ -1337,7 +1428,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   </div>
 
   <dialog aria-labelledby="guide">
@@ -1404,7 +1495,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1448,13 +1539,13 @@ const messages = {
     "anchorPostCoffee": "Post-coffee",
     "anchorFree": "Anytime",
     "heroLabel": "Latest pulse",
-    "heroEmpty": "Memory 20s · Reaction 20s · Inhibition 20s",
+    "heroEmpty": "Memory 20s · Reaction 20s · Arrows 20s",
     "startDaily": "Start 60s check",
     "practiceTitle": "Solo practice",
     "practiceHint": "Quick single-thumb drills",
     "modeChimp": "Chimp Rush",
     "modeReaction": "Reaction",
-    "modeFlanker": "Flanker",
+    "modeFlanker": "Arrow Focus",
     "trendTitle": "Trend",
     "filterLabel": "Filter by anchor",
     "filterAll": "All",
@@ -1470,14 +1561,14 @@ const messages = {
     "avgShort": "Avg {val}",
     "stepChimp": "Memory",
     "stepReaction": "Reaction",
-    "stepFlanker": "Inhibition",
+    "stepFlanker": "Arrows",
     "abort": "Stop",
     "livesLabel": "Lives",
     "dirLeft": "Left",
     "dirRight": "Right",
     "titleChimpDaily": "1 · Chimp Memory",
     "titleReactionDaily": "2 · Reaction Time",
-    "titleFlankerDaily": "3 · Direction Inhibition",
+    "titleFlankerDaily": "3 · Arrow Focus",
     "chimpHintClassic": "Tap 1 first. Others hide immediately.",
     "chimpHintFlash": "Memorize fast before numbers hide.",
     "reactionHint": "Tap anywhere on the pad the instant it turns green.",
@@ -1527,7 +1618,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1567,13 +1666,13 @@ const messages = {
     "anchorPostCoffee": "喝咖啡後",
     "anchorFree": "自由",
     "heroLabel": "最新專注指數",
-    "heroEmpty": "記憶 20 秒 · 反應 20 秒 · 抑制 20 秒",
+    "heroEmpty": "記憶 20 秒 · 反應 20 秒 · 箭頭 20 秒",
     "startDaily": "開始 60 秒自測",
     "practiceTitle": "單項練習",
     "practiceHint": "單手大拇指快刷",
     "modeChimp": "猩猩連刷",
     "modeReaction": "視覺反應",
-    "modeFlanker": "方向抑制",
+    "modeFlanker": "專注箭頭",
     "trendTitle": "趨勢曲線",
     "filterLabel": "篩選習慣錨點",
     "filterAll": "全部",
@@ -1589,14 +1688,14 @@ const messages = {
     "avgShort": "平均 {val}",
     "stepChimp": "記憶",
     "stepReaction": "反應",
-    "stepFlanker": "抑制",
+    "stepFlanker": "箭頭",
     "abort": "中止",
     "livesLabel": "剩餘次數",
     "dirLeft": "左",
     "dirRight": "右",
     "titleChimpDaily": "1 · 猩猩順序記憶",
     "titleReactionDaily": "2 · 視覺反應時",
-    "titleFlankerDaily": "3 · 方向抑制",
+    "titleFlankerDaily": "3 · 專注箭頭",
     "chimpHintClassic": "先點 1，其餘數字會立刻蓋住。",
     "chimpHintFlash": "短閃後遮蓋，請記住位置。",
     "reactionHint": "色塊一轉綠，立刻輕點畫面。",
@@ -1646,7 +1745,15 @@ const messages = {
     "exportJson": "匯出 JSON",
     "clearHistory": "清除紀錄",
     "errorNotice": "發生未預期錯誤。",
-    "recoverBtn": "重設畫面"
+    "recoverBtn": "重設畫面",
+    "legendOther": "起床 / 自由",
+    "legendAvg": "平均",
+    "prepTitle": "準備下一關…",
+    "prepReaction": "視覺反應 · 等變綠再點",
+    "prepFlanker": "準備中 · 只看中間箭頭",
+    "incompleteTitle": "本輪未完成",
+    "incompleteDesc": "有階段未完成作答，本次不列入趨勢紀錄。",
+    "incompletePhase": "未完成"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1686,13 +1793,13 @@ const messages = {
     "anchorPostCoffee": "喝咖啡后",
     "anchorFree": "自由",
     "heroLabel": "最新专注指数",
-    "heroEmpty": "记忆 20 秒 · 反应 20 秒 · 抑制 20 秒",
+    "heroEmpty": "记忆 20 秒 · 反应 20 秒 · 箭头 20 秒",
     "startDaily": "开始 60 秒自测",
     "practiceTitle": "单项练习",
     "practiceHint": "单手拇指快刷",
     "modeChimp": "猩猩连刷",
     "modeReaction": "视觉反应",
-    "modeFlanker": "方向抑制",
+    "modeFlanker": "专注箭头",
     "trendTitle": "趋势曲线",
     "filterLabel": "筛选习惯锚点",
     "filterAll": "全部",
@@ -1708,14 +1815,14 @@ const messages = {
     "avgShort": "平均 {val}",
     "stepChimp": "记忆",
     "stepReaction": "反应",
-    "stepFlanker": "抑制",
+    "stepFlanker": "箭头",
     "abort": "中止",
     "livesLabel": "剩余次数",
     "dirLeft": "左",
     "dirRight": "右",
     "titleChimpDaily": "1 · 猩猩顺序记忆",
     "titleReactionDaily": "2 · 视觉反应时",
-    "titleFlankerDaily": "3 · 方向抑制",
+    "titleFlankerDaily": "3 · 专注箭头",
     "chimpHintClassic": "先点 1，其余数字会立刻遮盖。",
     "chimpHintFlash": "短闪后遮盖，请记住位置。",
     "reactionHint": "色块变绿瞬间立刻轻点屏幕。",
@@ -1765,7 +1872,15 @@ const messages = {
     "exportJson": "导出 JSON",
     "clearHistory": "清除记录",
     "errorNotice": "发生未预期错误。",
-    "recoverBtn": "重置画面"
+    "recoverBtn": "重置画面",
+    "legendOther": "起床 / 自由",
+    "legendAvg": "平均",
+    "prepTitle": "准备下一关…",
+    "prepReaction": "视觉反应 · 等变绿再点",
+    "prepFlanker": "准备中 · 只看中间箭头",
+    "incompleteTitle": "本轮未完成",
+    "incompleteDesc": "有阶段未完成作答，本次不计入趋势记录。",
+    "incompletePhase": "未完成"
   },
   "ja": {
     "name": "日本語",
@@ -1805,13 +1920,13 @@ const messages = {
     "anchorPostCoffee": "コーヒー後",
     "anchorFree": "自由",
     "heroLabel": "最新スコア",
-    "heroEmpty": "記憶20秒・反応20秒・抑制20秒",
+    "heroEmpty": "記憶20秒・反応20秒・矢印20秒",
     "startDaily": "60秒チェック開始",
     "practiceTitle": "単体練習",
     "practiceHint": "片手ですぐ練習",
     "modeChimp": "チンパン連打",
     "modeReaction": "反応速度",
-    "modeFlanker": "方向抑制",
+    "modeFlanker": "矢印集中",
     "trendTitle": "推移",
     "filterLabel": "タグで絞り込む",
     "filterAll": "すべて",
@@ -1827,14 +1942,14 @@ const messages = {
     "avgShort": "平均 {val}",
     "stepChimp": "記憶",
     "stepReaction": "反応",
-    "stepFlanker": "抑制",
+    "stepFlanker": "矢印",
     "abort": "中止",
     "livesLabel": "残り",
     "dirLeft": "左",
     "dirRight": "右",
     "titleChimpDaily": "1・順番記憶",
     "titleReactionDaily": "2・反応速度",
-    "titleFlankerDaily": "3・方向抑制",
+    "titleFlankerDaily": "3・矢印集中",
     "chimpHintClassic": "1を押すと残りが隠れます。",
     "chimpHintFlash": "消える前に覚えてください。",
     "reactionHint": "緑に変わったらすぐタップ。",
@@ -1884,7 +1999,15 @@ const messages = {
     "exportJson": "JSON書き出し",
     "clearHistory": "履歴消去",
     "errorNotice": "予期しないエラーが発生しました。",
-    "recoverBtn": "表示を戻す"
+    "recoverBtn": "表示を戻す",
+    "legendOther": "起床 / 自由",
+    "legendAvg": "平均",
+    "prepTitle": "次のテストへ…",
+    "prepReaction": "反応速度 · 緑になってからタップ",
+    "prepFlanker": "準備中 · 中央の矢印だけ見て",
+    "incompleteTitle": "未完了のチェック",
+    "incompleteDesc": "未回答の項目があるため、記録には保存されません。",
+    "incompletePhase": "未完了"
   },
   "ko": {
     "name": "한국어",
@@ -1930,7 +2053,7 @@ const messages = {
     "practiceHint": "Quick single-thumb drills",
     "modeChimp": "침팬지 연타",
     "modeReaction": "반응 속도",
-    "modeFlanker": "방향 억제",
+    "modeFlanker": "화살표 집중",
     "trendTitle": "추세",
     "filterLabel": "Filter by anchor",
     "filterAll": "전체",
@@ -1946,14 +2069,14 @@ const messages = {
     "avgShort": "Avg {val}",
     "stepChimp": "Memory",
     "stepReaction": "Reaction",
-    "stepFlanker": "Inhibition",
+    "stepFlanker": "화살표",
     "abort": "중지",
     "livesLabel": "Lives",
     "dirLeft": "왼쪽",
     "dirRight": "오른쪽",
     "titleChimpDaily": "1 · Chimp Memory",
     "titleReactionDaily": "2 · Reaction Time",
-    "titleFlankerDaily": "3 · Direction Inhibition",
+    "titleFlankerDaily": "3 · 화살표 집중",
     "chimpHintClassic": "Tap 1 first. Others hide immediately.",
     "chimpHintFlash": "Memorize fast before numbers hide.",
     "reactionHint": "Tap anywhere on the pad the instant it turns green.",
@@ -2003,7 +2126,15 @@ const messages = {
     "exportJson": "JSON 내보내기",
     "clearHistory": "기록 지우기",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "기상 / 자유",
+    "legendAvg": "평균",
+    "prepTitle": "다음 단계 준비…",
+    "prepReaction": "반응 속도 · 초록색이 되면 탭",
+    "prepFlanker": "준비 중 · 가운데 화살표만 보세요",
+    "incompleteTitle": "미완료 체크",
+    "incompleteDesc": "응답하지 않은 단계가 있어 기록에 저장되지 않습니다.",
+    "incompletePhase": "미완료"
   },
   "es": {
     "name": "Español",
@@ -2122,7 +2253,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "pt": {
     "name": "Português",
@@ -2241,7 +2380,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "fr": {
     "name": "Français",
@@ -2360,7 +2507,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "de": {
     "name": "Deutsch",
@@ -2479,7 +2634,15 @@ const messages = {
     "exportJson": "JSON exportieren",
     "clearHistory": "Verlauf löschen",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Ansicht zurücksetzen"
+    "recoverBtn": "Ansicht zurücksetzen",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "it": {
     "name": "Italiano",
@@ -2598,7 +2761,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "ru": {
     "name": "Русский",
@@ -2717,7 +2888,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "tr": {
     "name": "Türkçe",
@@ -2836,7 +3015,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "ar": {
     "name": "العربية",
@@ -2955,7 +3142,15 @@ const messages = {
     "exportJson": "تصدير JSON",
     "clearHistory": "مسح السجل",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "إعادة ضبط العرض"
+    "recoverBtn": "إعادة ضبط العرض",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "hi": {
     "name": "हिन्दी",
@@ -3074,7 +3269,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "bn": {
     "name": "বাংলা",
@@ -3193,7 +3396,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -3312,7 +3523,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3431,7 +3650,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   },
   "th": {
     "name": "ไทย",
@@ -3550,7 +3777,15 @@ const messages = {
     "exportJson": "Export JSON",
     "clearHistory": "Clear history",
     "errorNotice": "Something unexpected happened.",
-    "recoverBtn": "Reset view"
+    "recoverBtn": "Reset view",
+    "legendOther": "Wake / Anytime",
+    "legendAvg": "Avg",
+    "prepTitle": "Get ready…",
+    "prepReaction": "Reaction · wait for green",
+    "prepFlanker": "Get ready · center arrow only",
+    "incompleteTitle": "Incomplete check",
+    "incompleteDesc": "At least one drill had no valid responses — not saved to trend.",
+    "incompletePhase": "Skipped"
   }
 };
 
@@ -3582,6 +3817,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const SCHEMA_VERSION = 1;
   const MAX_HISTORY = 120;
   const DAILY_PHASE_MS = 20000;
+  const DAILY_TRANSITION_MS = 1200;
   const CHIMP_COLS_PORTRAIT = 4;
   const CHIMP_ROWS_PORTRAIT = 5;
   const CHIMP_SLOTS = CHIMP_COLS_PORTRAIT * CHIMP_ROWS_PORTRAIT;
@@ -3747,6 +3983,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     } catch {}
   }
 
+  function hideToastEl(toast) {
+    toast.classList.remove('show');
+    toast.style.pointerEvents = 'none';
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
   function showToast(msg, actionLabel, onAction) {
     const toast = el('toast');
     if (!toast) return;
@@ -3760,7 +4004,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       btn.style.cssText = 'margin-inline-start:10px;min-height:30px;padding:2px 10px;border-radius:999px;background:#fbfaf6;color:#26302b;font-weight:600;border:0;font-size:0.82rem;cursor:pointer;pointer-events:auto;';
       btn.onclick = () => {
         clearTimeout(toastTimer);
-        toast.classList.remove('show');
+        hideToastEl(toast);
         onAction();
       };
       toast.style.pointerEvents = 'auto';
@@ -3768,11 +4012,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     } else {
       toast.style.pointerEvents = 'none';
     }
+    if (typeof toast.showPopover === 'function') {
+      try {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+        toast.showPopover();
+      } catch {}
+    }
     toast.classList.add('show');
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-      toast.style.pointerEvents = 'none';
-    }, actionLabel ? 4200 : 1800);
+    toastTimer = setTimeout(() => hideToastEl(toast), actionLabel ? 4200 : 1800);
   }
 
   // Global error escape hatch (never silent white screen).
@@ -3897,9 +4144,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   });
 
-  // Scoring formulas (transparent, calm, deterministic)
+  // Scoring formulas (transparent, calm, deterministic; 0 if no valid responses)
   function scoreChimp(maxSpan, clearedRounds) {
-    if (clearedRounds <= 0 || maxSpan < 4) return 22;
+    if (clearedRounds <= 0 || maxSpan < 4) return 0;
     const table = { 4: 44, 5: 58, 6: 70, 7: 82, 8: 90, 9: 96 };
     const base = table[maxSpan] ?? (maxSpan >= 10 ? 100 : 44);
     const bonus = Math.min(4, Math.max(0, clearedRounds - 2));
@@ -3907,7 +4154,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function scoreReaction(medianMs, falseStarts) {
-    if (!medianMs || medianMs <= 0) return 25;
+    if (!medianMs || medianMs <= 0) return 0;
     let base;
     if (medianMs <= 190) base = 100;
     else if (medianMs <= 250) base = 100 - ((medianMs - 190) / 60) * 18;
@@ -3919,7 +4166,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function scoreFlanker(accuracyPct, incongMs, total) {
-    if (total <= 0) return 25;
+    if (total <= 0) return 0;
     const accPart = Math.max(0, Math.min(100, accuracyPct));
     let speedPart = 65;
     if (incongMs > 0) {
@@ -3966,6 +4213,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       level: 4,
       maxCleared: 0,
       clearedRounds: 0,
+      taps: 0,
       streak: 0,
       lives: 3,
       expected: 1,
@@ -4022,13 +4270,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   // Share helper (R053: accessible on main Trend card and Result view)
+  function getCoffeeInsight(entries) {
+    const pre = entries.filter(e => e.anchor === 'pre-coffee').map(e => e.index);
+    const post = entries.filter(e => e.anchor === 'post-coffee').map(e => e.index);
+    if (!pre.length || !post.length) return null;
+    const preAvg = Math.round(mean(pre));
+    const postAvg = Math.round(mean(post));
+    return { preAvg, postAvg, diff: postAvg - preAvg };
+  }
+
   function buildShareText(entry) {
     const appTitle = tr('appName');
     const url = location.protocol.startsWith('http')
       ? location.origin + location.pathname
       : 'https://peterkuo.github.io/brain-pulse/';
     if (entry) {
-      return `${appTitle} — ${entry.index}/100 (${anchorLabel(entry.anchor)}) · Chimp Lv ${entry.chimpLevel} · RT ${entry.reactionMs} ms · Flanker ${entry.flankerAcc}%\n${url}`;
+      const coffee = getCoffeeInsight(data.history);
+      const coffeeNote = coffee
+        ? ` · ${anchorLabel('post-coffee')} ${coffee.diff >= 0 ? '+' : ''}${coffee.diff} vs ${anchorLabel('pre-coffee')}`
+        : '';
+      const chimpText = entry.chimpLevel ? `Lv ${entry.chimpLevel}` : '--';
+      const rtText = entry.reactionMs ? `${entry.reactionMs} ms` : '--';
+      const flCostText = entry.flankerMs ? ` (${entry.flankerCost >= 0 ? '+' : ''}${entry.flankerCost}ms)` : '';
+      return `${appTitle} — ${entry.index}/100 (${anchorLabel(entry.anchor)}${coffeeNote}) · Chimp ${chimpText} · RT ${rtText} · ${tr('stepFlanker')} ${entry.flankerAcc}%${flCostText}\n${url}`;
     }
     const last = data.history[data.history.length - 1];
     if (last) return buildShareText(last);
@@ -4182,13 +4446,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       el('homeRing').style.strokeDashoffset = String(RING_CIRC);
     }
 
-    // Best labels
+    // Best labels (Solo practice cards)
     el('bestChimpLabel').textContent = data.best.chimpLevel ? `Lv ${data.best.chimpLevel}` : 'Lv --';
     el('bestReactionLabel').textContent = data.best.reactionMs ? `${data.best.reactionMs} ms` : '-- ms';
     el('bestFlankerLabel').textContent = data.best.flankerAcc ? `${data.best.flankerAcc}%` : '--%';
-    el('pbChimpVal').textContent = data.best.chimpLevel ? `Lv ${data.best.chimpLevel}` : '--';
-    el('pbReactionVal').textContent = data.best.reactionMs ? `${data.best.reactionMs} ms` : '--';
-    el('pbFlankerVal').textContent = data.best.flankerAcc ? `${data.best.flankerAcc}%` : '--';
 
     // Range buttons
     el('range14').setAttribute('aria-pressed', String(data.prefs.rangeDays === 14));
@@ -4197,10 +4458,33 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     // Trend filter & chart
     el('trendFilter').value = state.filter;
     const cutoff = Date.now() - data.prefs.rangeDays * 86400000;
-    const filtered = data.history.filter(e =>
-      e.ts >= cutoff && (state.filter === 'all' || e.anchor === state.filter)
-    );
+    const inRange = data.history.filter(e => e.ts >= cutoff);
+    const filtered = inRange.filter(e => state.filter === 'all' || e.anchor === state.filter);
     renderChart(filtered);
+
+    // Habit anchor comparison dashboard (replaces duplicate PB row)
+    const avgFor = anchor => {
+      const vals = inRange.filter(e => e.anchor === anchor).map(e => e.index);
+      return vals.length ? Math.round(mean(vals)) : null;
+    };
+    const wakeAvg = avgFor('wake');
+    const preAvg = avgFor('pre-coffee');
+    const postAvg = avgFor('post-coffee');
+    el('avgWakeVal').textContent = wakeAvg !== null ? String(wakeAvg) : '--';
+    el('avgPreCoffeeVal').textContent = preAvg !== null ? String(preAvg) : '--';
+    el('avgPostCoffeeVal').textContent = postAvg !== null ? String(postAvg) : '--';
+    const deltaEl = el('coffeeDeltaBadge');
+    if (preAvg !== null && postAvg !== null) {
+      const diff = postAvg - preAvg;
+      deltaEl.textContent = `${diff >= 0 ? '+' : ''}${diff}`;
+      deltaEl.classList.toggle('neg', diff < 0);
+      deltaEl.hidden = false;
+    } else {
+      deltaEl.hidden = true;
+    }
+
+    // Disable Share button in empty state so users don't share blank history
+    el('shareBtn').disabled = data.history.length === 0;
 
     // Recent list (max 5)
     const list = el('recentList');
@@ -4227,7 +4511,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         left.append(tag, dt);
         const right = document.createElement('strong');
         right.dir = 'ltr';
-        right.textContent = `${item.index} · Lv${item.chimpLevel} · ${item.reactionMs}ms`;
+        const lvStr = item.chimpLevel ? `Lv${item.chimpLevel}` : '--';
+        const rtStr = item.reactionMs ? `${item.reactionMs}ms` : '--';
+        right.textContent = `${item.index} · ${lvStr} · ${rtStr}`;
         li.append(left, right);
         list.append(li);
       }
@@ -4311,7 +4597,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     stopAllTimers();
     state.mode = 'daily';
     state.lastResult = null;
-    state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
+    state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, taps: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
     state.reaction = { status: 'idle', goAt: 0, trials: [], falseStarts: 0, targetTrials: 5 };
     state.flanker = { centerDir: 'R', congruent: true, stimAt: 0, locked: false, correct: 0, total: 0, congruentMs: [], incongruentMs: [], targetTrials: 99 };
     showView('test');
@@ -4326,7 +4612,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     el('progressBar').style.width = '0%';
     showView('test');
     if (mode === 'chimp') {
-      state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
+      state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, taps: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
       showStage('chimp');
       updateChimpModeChip();
       renderChimpLives();
@@ -4345,32 +4631,61 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   function enterDailyPhase(phase) {
     stopAllTimers();
-    state.phaseStartedAt = performance.now();
     showStage(phase);
     const phaseIdx = phase === 'chimp' ? 0 : phase === 'reaction' ? 1 : 2;
-    const updateClock = () => {
-      const elapsed = performance.now() - state.phaseStartedAt;
-      const remainingTotal = Math.max(0, Math.ceil(((2 - phaseIdx) * DAILY_PHASE_MS + Math.max(0, DAILY_PHASE_MS - elapsed)) / 1000));
-      el('sessionTimer').textContent = `${remainingTotal}s`;
-      const pct = Math.min(100, ((phaseIdx * DAILY_PHASE_MS + Math.min(DAILY_PHASE_MS, elapsed)) / (3 * DAILY_PHASE_MS)) * 100);
-      el('progressBar').style.width = pct.toFixed(1) + '%';
+    const basePct = (phaseIdx / 3) * 100;
+    const startPhaseTimer = () => {
+      state.phaseStartedAt = performance.now();
+      const updateClock = () => {
+        const elapsed = performance.now() - state.phaseStartedAt;
+        const remainingPhase = Math.max(0, Math.ceil(Math.max(0, DAILY_PHASE_MS - elapsed) / 1000));
+        el('sessionTimer').textContent = `${remainingPhase}s`;
+        const pct = Math.min(100, basePct + (Math.min(DAILY_PHASE_MS, elapsed) / DAILY_PHASE_MS) * (100 / 3));
+        el('progressBar').style.width = pct.toFixed(1) + '%';
+      };
+      updateClock();
+      state.tickId = setInterval(updateClock, 200);
+      state.phaseTimerId = setTimeout(() => {
+        if (phase === 'chimp') enterDailyPhase('reaction');
+        else if (phase === 'reaction') enterDailyPhase('flanker');
+        else finishDaily();
+      }, DAILY_PHASE_MS);
     };
-    updateClock();
-    state.tickId = setInterval(updateClock, 200);
-    state.phaseTimerId = setTimeout(() => {
-      if (phase === 'chimp') enterDailyPhase('reaction');
-      else if (phase === 'reaction') enterDailyPhase('flanker');
-      else finishDaily();
-    }, DAILY_PHASE_MS);
 
     if (phase === 'chimp') {
+      startPhaseTimer();
       renderChimpLives();
       nextChimpRound();
     } else if (phase === 'reaction') {
+      // 1.2s anti-misclick buffer so trailing thumb taps from Chimp never trigger False Start
+      state.reaction.status = 'prep';
       renderReactionDots();
-      beginReactionTrial();
+      setReactionVisual('prep', tr('prepTitle'), tr('prepReaction'));
+      el('sessionTimer').textContent = `${Math.round(DAILY_PHASE_MS / 1000)}s`;
+      el('progressBar').style.width = basePct.toFixed(1) + '%';
+      scheduleAux(() => {
+        if (state.view !== 'test' || state.phase !== 'reaction') return;
+        startPhaseTimer();
+        beginReactionTrial();
+      }, DAILY_TRANSITION_MS);
     } else {
-      nextFlankerTrial();
+      // 1.2s anti-misclick buffer before Flanker starts
+      state.flanker.locked = true;
+      const row = el('flankerArrows');
+      row.replaceChildren();
+      const note = document.createElement('span');
+      note.className = 'flanker-prep-note';
+      note.textContent = tr('prepFlanker');
+      row.append(note);
+      el('flankerFeedback').textContent = '';
+      el('flankerFeedback').className = 'flanker-feedback';
+      el('sessionTimer').textContent = `${Math.round(DAILY_PHASE_MS / 1000)}s`;
+      el('progressBar').style.width = basePct.toFixed(1) + '%';
+      scheduleAux(() => {
+        if (state.view !== 'test' || state.phase !== 'flanker') return;
+        startPhaseTimer();
+        nextFlankerTrial();
+      }, DAILY_TRANSITION_MS);
     }
   }
 
@@ -4391,6 +4706,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function renderChimpLives() {
     const wrap = el('chimpLives');
     wrap.replaceChildren();
+    wrap.hidden = state.mode === 'daily';
     if (state.mode === 'daily') return;
     for (let i = 0; i < 3; i++) {
       const dot = document.createElement('span');
@@ -4467,6 +4783,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   function handleChimpTap(n, btn) {
     const c = state.chimp;
     if (c.locked || state.soloOver || btn.classList.contains('cleared')) return;
+    c.taps++;
     if (n === c.expected) {
       playTone('ok');
       btn.classList.remove('masked');
@@ -4522,10 +4839,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     stopAllTimers();
     el('chimpGrid').hidden = true;
     el('chimpSoloOver').hidden = false;
-    el('chimpOverLevel').textContent = `Lv ${state.chimp.maxCleared || 4}`;
+    el('chimpOverLevel').textContent = state.chimp.maxCleared ? `Lv ${state.chimp.maxCleared}` : '--';
     el('chimpOverMeta').textContent = tr('chimpOverSummary', {
       rounds: state.chimp.clearedRounds,
-      best: data.best.chimpLevel || 4
+      best: data.best.chimpLevel || '--'
     });
     renderHome();
   }
@@ -4552,7 +4869,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const icon = el('reactionIcon');
     icon.replaceChildren();
     const svg = makeSvg('svg', { viewBox: '0 0 24 24' });
-    if (status === 'wait') {
+    if (status === 'prep') {
+      svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': '4 3', fill: 'none' }));
+    } else if (status === 'wait') {
       svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, stroke: 'currentColor', 'stroke-width': 2, fill: 'none' }));
     } else if (status === 'go') {
       svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, fill: 'currentColor', stroke: 'none' }));
@@ -4732,6 +5051,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const r = state.reaction;
     const f = state.flanker;
 
+    const chimpValid = c.clearedRounds > 0;
+    const reactionValid = r.trials.length > 0;
+    const flankerValid = f.total > 0;
+    const incomplete = (!chimpValid && c.taps === 0) || !reactionValid || !flankerValid;
+
     const chimpMax = c.maxCleared || (c.clearedRounds ? 4 : 0);
     const chimpScore = scoreChimp(chimpMax, c.clearedRounds);
     const rtMed = Math.round(median(r.trials));
@@ -4741,19 +5065,13 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const flIncong = Math.round(mean(f.incongruentMs));
     const flCost = flCong && flIncong ? flIncong - flCong : 0;
     const flankerScore = scoreFlanker(flAcc, flIncong || flCong, f.total);
-    const index = Math.round(chimpScore * 0.35 + reactionScore * 0.35 + flankerScore * 0.30);
-
-    const isNewBest = index > data.best.dailyIndex && data.history.length > 0;
-    if (index > data.best.dailyIndex) data.best.dailyIndex = index;
-    if (chimpMax > data.best.chimpLevel) data.best.chimpLevel = chimpMax;
-    if (rtMed && (!data.best.reactionMs || rtMed < data.best.reactionMs)) data.best.reactionMs = rtMed;
-    if (f.total >= 5 && flAcc > data.best.flankerAcc) data.best.flankerAcc = flAcc;
+    const index = incomplete ? 0 : Math.round(chimpScore * 0.35 + reactionScore * 0.35 + flankerScore * 0.30);
 
     const entry = {
       ts: Date.now(),
       anchor: data.prefs.anchor,
       index,
-      chimpLevel: chimpMax || 4,
+      chimpLevel: chimpMax,
       chimpScore,
       reactionMs: rtMed,
       reactionScore,
@@ -4763,39 +5081,83 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
       flankerScore
     };
 
+    if (incomplete) {
+      state.lastResult = {
+        entry,
+        incomplete: true,
+        valid: { chimp: chimpValid || c.taps > 0, reaction: reactionValid, flanker: flankerValid },
+        isNewBest: false,
+        prevAnchorAvg: null
+      };
+      renderResult(state.lastResult);
+      showView('result');
+      return;
+    }
+
+    const isNewBest = index > data.best.dailyIndex && data.history.length > 0;
+    if (index > data.best.dailyIndex) data.best.dailyIndex = index;
+    if (chimpMax > data.best.chimpLevel) data.best.chimpLevel = chimpMax;
+    if (rtMed && (!data.best.reactionMs || rtMed < data.best.reactionMs)) data.best.reactionMs = rtMed;
+    if (f.total >= 5 && flAcc > data.best.flankerAcc) data.best.flankerAcc = flAcc;
+
     const sameAnchorPrev = data.history.filter(e => e.anchor === entry.anchor);
     data.history.push(entry);
     if (data.history.length > MAX_HISTORY) data.history = data.history.slice(-MAX_HISTORY);
     saveData();
 
-    state.lastResult = { entry, isNewBest, prevAnchorAvg: sameAnchorPrev.length ? Math.round(mean(sameAnchorPrev.map(e => e.index))) : null };
+    state.lastResult = {
+      entry,
+      incomplete: false,
+      valid: { chimp: true, reaction: true, flanker: true },
+      isNewBest,
+      prevAnchorAvg: sameAnchorPrev.length ? Math.round(mean(sameAnchorPrev.map(e => e.index))) : null
+    };
     renderResult(state.lastResult);
     showView('result');
   }
 
   function renderResult(res) {
-    const { entry, isNewBest, prevAnchorAvg } = res;
+    const { entry, incomplete, valid, isNewBest, prevAnchorAvg } = res;
     el('resultAnchorTag').textContent = anchorLabel(entry.anchor);
-    el('resultPbBadge').hidden = !isNewBest;
-    el('resultScore').textContent = String(entry.index);
-    el('resultTier').textContent = tr(tierKey(entry.index));
-    if (prevAnchorAvg !== null) {
-      const diff = entry.index - prevAnchorAvg;
-      const sign = diff > 0 ? '+' : '';
-      el('resultCompare').textContent = tr('compareAnchor', {
-        anchor: anchorLabel(entry.anchor),
-        avg: prevAnchorAvg,
-        diff: `${sign}${diff}`
-      });
+    el('resultPbBadge').hidden = incomplete || !isNewBest;
+    el('resultShare').disabled = Boolean(incomplete);
+    if (incomplete) {
+      el('resultScore').textContent = '--';
+      el('resultTier').textContent = tr('incompleteTitle');
+      el('resultCompare').textContent = tr('incompleteDesc');
     } else {
-      el('resultCompare').textContent = tr('firstAnchorNote');
+      el('resultScore').textContent = String(entry.index);
+      el('resultTier').textContent = tr(tierKey(entry.index));
+      if (prevAnchorAvg !== null) {
+        const diff = entry.index - prevAnchorAvg;
+        const sign = diff > 0 ? '+' : '';
+        el('resultCompare').textContent = tr('compareAnchor', {
+          anchor: anchorLabel(entry.anchor),
+          avg: prevAnchorAvg,
+          diff: `${sign}${diff}`
+        });
+      } else {
+        el('resultCompare').textContent = tr('firstAnchorNote');
+      }
     }
-    el('resChimpVal').textContent = `Lv ${entry.chimpLevel}`;
-    el('resChimpSub').textContent = `${entry.chimpScore}/100`;
-    el('resReactionVal').textContent = entry.reactionMs ? `${entry.reactionMs} ms` : '--';
-    el('resReactionSub').textContent = `${entry.reactionScore}/100`;
-    el('resFlankerVal').textContent = `${entry.flankerAcc}%`;
-    el('resFlankerSub').textContent = `${entry.flankerScore}/100`;
+
+    const vChimp = !incomplete || valid?.chimp;
+    const vReaction = !incomplete || valid?.reaction;
+    const vFlanker = !incomplete || valid?.flanker;
+
+    el('resChimpVal').textContent = vChimp && entry.chimpLevel ? `Lv ${entry.chimpLevel}` : '--';
+    el('resChimpSub').textContent = vChimp ? `${entry.chimpScore}/100` : tr('incompletePhase');
+    el('resReactionVal').textContent = vReaction && entry.reactionMs ? `${entry.reactionMs} ms` : '--';
+    el('resReactionSub').textContent = vReaction && entry.reactionMs ? `${entry.reactionScore}/100` : tr('incompletePhase');
+    el('resFlankerVal').textContent = vFlanker ? `${entry.flankerAcc}%` : '--';
+    if (!vFlanker) {
+      el('resFlankerSub').textContent = tr('incompletePhase');
+    } else if (entry.flankerMs > 0) {
+      const costSign = entry.flankerCost >= 0 ? '+' : '';
+      el('resFlankerSub').textContent = `${entry.flankerScore}/100 · ${costSign}${entry.flankerCost}ms`;
+    } else {
+      el('resFlankerSub').textContent = `${entry.flankerScore}/100`;
+    }
   }
 
   el('resultShare').onclick = () => doShare(state.lastResult?.entry || null);

@@ -104,7 +104,7 @@ async function run() {
       overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       cta: Boolean(document.getElementById('startDaily'))
     })`);
-    if (!deskCheck.ver?.includes('v001') || deskCheck.overflow || !deskCheck.cta) {
+    if (!/^v\d{3}/.test(deskCheck.ver || '') || deskCheck.overflow || !deskCheck.cta) {
       errors.push('desktop check failed: ' + JSON.stringify(deskCheck));
     }
 
@@ -125,9 +125,16 @@ async function run() {
       score: document.getElementById('homeScore')?.textContent,
       pts: document.querySelectorAll('#trendChart circle').length,
       r30: document.getElementById('range30')?.getAttribute('aria-pressed'),
-      anchor: document.querySelector('[data-anchor="post-coffee"]')?.getAttribute('aria-pressed')
+      anchor: document.querySelector('[data-anchor="post-coffee"]')?.getAttribute('aria-pressed'),
+      wakeAvg: document.getElementById('avgWakeVal')?.textContent,
+      preAvg: document.getElementById('avgPreCoffeeVal')?.textContent,
+      postAvg: document.getElementById('avgPostCoffeeVal')?.textContent,
+      delta: document.getElementById('coffeeDeltaBadge')?.textContent,
+      deltaHidden: document.getElementById('coffeeDeltaBadge')?.hidden
     })`);
-    if (persisted.score !== '84' || persisted.pts !== 3 || persisted.r30 !== 'true' || persisted.anchor !== 'true') {
+    if (persisted.score !== '84' || persisted.pts !== 3 || persisted.r30 !== 'true' || persisted.anchor !== 'true'
+      || persisted.wakeAvg !== '68' || persisted.preAvg !== '74' || persisted.postAvg !== '84'
+      || persisted.delta !== '+10' || persisted.deltaHidden !== false) {
       errors.push('persistence check failed: ' + JSON.stringify(persisted));
     }
 

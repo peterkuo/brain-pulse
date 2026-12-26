@@ -28,7 +28,7 @@
     <header class="topbar">
       <div class="brand">
         <strong id="appTitle">Brain Pulse</strong>
-        <small id="versionMeta" dir="ltr"><span id="version">v001 · Beta</span> <span class="author-tag">by TaiOne</span></small>
+        <small id="versionMeta" dir="ltr"><span id="version">v002 · Beta</span> <span class="author-tag">by TaiOne</span></small>
       </div>
       <div class="topbar-actions">
         <select id="language" aria-label="Language"></select>
@@ -93,7 +93,7 @@
             <span class="section-note" data-text="practiceHint">Single-thumb quick drills</span>
           </div>
           <div class="practice-grid">
-            <button id="practiceChimp" type="button" class="practice-card featured">
+            <button id="practiceChimp" type="button" class="practice-card">
               <div class="practice-icon">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
               </div>
@@ -116,7 +116,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </div>
               <div class="practice-copy">
-                <strong data-text="modeFlanker">Flanker</strong>
+                <strong data-text="modeFlanker">Arrow Focus</strong>
                 <small id="bestFlankerLabel" dir="ltr">--%</small>
               </div>
             </button>
@@ -152,18 +152,28 @@
             <p id="chartEmpty" class="chart-empty" data-text="chartEmpty">Complete your first 60s check to plot your daily focus curve.</p>
           </div>
 
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><i class="legend-dot pre"></i><span data-text="anchorPreCoffee">Pre-coffee</span></span>
+            <span class="legend-item"><i class="legend-dot post"></i><span data-text="anchorPostCoffee">Post-coffee</span></span>
+            <span class="legend-item"><i class="legend-dot other"></i><span data-text="legendOther">Wake / Anytime</span></span>
+            <span class="legend-item"><i class="legend-line"></i><span data-text="legendAvg">Avg</span></span>
+          </div>
+
           <div class="stats-row">
             <div class="stat-cell">
-              <span data-text="pbChimp">Best Chimp</span>
-              <strong id="pbChimpVal" dir="ltr">--</strong>
+              <span data-text="anchorWake">Wake</span>
+              <strong id="avgWakeVal" dir="ltr">--</strong>
             </div>
             <div class="stat-cell">
-              <span data-text="pbReaction">Fastest RT</span>
-              <strong id="pbReactionVal" dir="ltr">--</strong>
+              <span data-text="anchorPreCoffee">Pre-coffee</span>
+              <strong id="avgPreCoffeeVal" dir="ltr">--</strong>
             </div>
             <div class="stat-cell">
-              <span data-text="pbFlanker">Best Flanker</span>
-              <strong id="pbFlankerVal" dir="ltr">--</strong>
+              <span data-text="anchorPostCoffee">Post-coffee</span>
+              <div class="stat-val-row">
+                <strong id="avgPostCoffeeVal" dir="ltr">--</strong>
+                <em id="coffeeDeltaBadge" class="delta-badge" dir="ltr" hidden></em>
+              </div>
             </div>
           </div>
 
@@ -183,7 +193,7 @@
           <div class="session-phases" id="phaseStepper">
             <span class="step-pill" data-phase="chimp">1 <span data-text="stepChimp">Memory</span></span>
             <span class="step-pill" data-phase="reaction">2 <span data-text="stepReaction">Reaction</span></span>
-            <span class="step-pill" data-phase="flanker">3 <span data-text="stepFlanker">Inhibition</span></span>
+            <span class="step-pill" data-phase="flanker">3 <span data-text="stepFlanker">Arrows</span></span>
           </div>
           <div class="session-right">
             <span id="sessionTimer" class="session-timer" dir="ltr">60s</span>
@@ -295,19 +305,19 @@
               <small id="resReactionSub" dir="ltr"></small>
             </div>
             <div class="breakdown-cell">
-              <span data-text="stepFlanker">Inhibition</span>
+              <span data-text="stepFlanker">Arrows</span>
               <strong id="resFlankerVal" dir="ltr">--</strong>
               <small id="resFlankerSub" dir="ltr"></small>
             </div>
           </div>
 
           <div class="result-actions">
-            <button id="resultShare" type="button" class="primary-cta">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg>
-              <span data-text="shareResult">Share result</span>
-            </button>
+            <button id="resultHome" type="button" class="primary-cta" data-text="backTrend">View trend</button>
             <div class="result-sub-actions">
-              <button id="resultHome" type="button" class="secondary-cta" data-text="backTrend">View trend</button>
+              <button id="resultShare" type="button" class="secondary-cta share-inline">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></svg>
+                <span data-text="shareResult">Share result</span>
+              </button>
               <button id="resultRetry" type="button" class="secondary-cta" data-text="runAgain">Check again</button>
             </div>
           </div>
@@ -315,7 +325,7 @@
       </section>
     </main>
 
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
   </div>
 
   <dialog aria-labelledby="guide">

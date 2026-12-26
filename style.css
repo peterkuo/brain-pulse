@@ -64,18 +64,19 @@ body {
 .brand {
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
 }
 .brand strong {
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 #versionMeta {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--muted);
   white-space: nowrap;
   user-select: text;
@@ -107,10 +108,10 @@ button:active { filter: brightness(0.93); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 #language {
-  min-width: max(7.4rem, 112px);
-  max-width: 10.5rem;
+  min-width: max(6.2rem, 96px);
+  max-width: 9.2rem;
   padding-inline: 8px 20px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -280,6 +281,18 @@ main {
   color: var(--ink);
   font-weight: 500;
 }
+.secondary-cta.share-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.secondary-cta.share-inline svg { width: 16px; height: 16px; }
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:disabled:hover { border-color: transparent; }
 
 /* Practice section */
 .section-head {
@@ -315,10 +328,6 @@ main {
   justify-content: space-between;
   gap: 6px;
   text-align: start;
-}
-.practice-card.featured {
-  border-color: var(--accent);
-  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface) 78%);
 }
 .practice-icon {
   color: var(--accent);
@@ -369,7 +378,7 @@ main {
 }
 .seg-btn {
   min-width: 44px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 0.82rem;
   background: transparent;
@@ -384,13 +393,13 @@ main {
   box-shadow: 0 1px 2px rgba(38, 48, 43, 0.08);
 }
 #trendFilter {
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px 20px 4px 8px;
   font-size: 0.82rem;
   max-width: 9rem;
 }
 .ghost-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   background: transparent;
   border: 1px solid var(--line);
@@ -425,6 +434,37 @@ main {
   pointer-events: none;
 }
 
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid #4a6b5d;
+  display: inline-block;
+}
+.legend-dot.pre { border-color: var(--amber); }
+.legend-dot.post { border-color: var(--accent); }
+.legend-dot.other { border-color: #4a6b5d; }
+.legend-line {
+  width: 14px;
+  height: 0;
+  border-top: 1.5px dashed var(--amber);
+  display: inline-block;
+}
+
 .stats-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -446,6 +486,26 @@ main {
 .stat-cell strong {
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
+}
+.stat-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.delta-badge {
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.delta-badge.neg {
+  background: var(--amber-soft);
+  color: var(--amber);
 }
 
 .log-wrap {
@@ -532,7 +592,7 @@ main {
   text-align: end;
 }
 .text-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   background: transparent;
   border: 1px solid var(--line);
@@ -581,6 +641,9 @@ main {
   gap: 8px;
   min-height: 32px;
 }
+#chimpPrompt {
+  flex: 1;
+}
 .lives-dots {
   display: inline-flex;
   gap: 6px;
@@ -598,7 +661,7 @@ main {
   border: 1.5px solid var(--line);
 }
 .chip-btn {
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 0.78rem;
   border: 1px solid var(--line);
@@ -685,6 +748,12 @@ main {
   -webkit-user-select: none;
   touch-action: manipulation;
   transition: background-color 80ms ease, border-color 80ms ease;
+}
+.reaction-pad.state-prep {
+  background: var(--surface-alt);
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
 }
 .reaction-pad.state-wait {
   background: var(--amber-soft);
@@ -774,6 +843,12 @@ main {
   width: 100%;
   height: 100%;
   stroke-width: 2.5;
+}
+.flanker-prep-note {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
 }
 .flanker-feedback {
   min-height: 20px;
@@ -907,11 +982,12 @@ main {
   gap: 8px;
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer via Popover API with fixed fallback, never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  inset: auto auto max(20px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   background: var(--ink);
   color: var(--surface);
@@ -924,6 +1000,10 @@ main {
   max-width: calc(100vw - 32px);
   text-align: center;
   z-index: 40;
+  overflow: visible;
+}
+.toast:popover-open {
+  display: block;
 }
 .toast.show {
   opacity: 1;
@@ -1014,8 +1094,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.78rem; }
 
 /* Narrow phone tweaks */
 @media (max-width: 400px) {
-  .brand strong { font-size: 0.98rem; }
-  #language { min-width: 7.4rem; font-size: 0.85rem; }
+  .brand strong { font-size: 0.96rem; }
+  #versionMeta { font-size: 0.7rem; }
+  #language { min-width: 5.8rem; max-width: 7.4rem; font-size: 0.82rem; }
   .anchor-pill { font-size: 0.72rem; padding: 5px 2px; }
   .practice-card { padding: 10px 8px; }
   .practice-copy strong { font-size: 0.82rem; }

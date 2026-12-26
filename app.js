@@ -7,6 +7,7 @@
   const SCHEMA_VERSION = 1;
   const MAX_HISTORY = 120;
   const DAILY_PHASE_MS = 20000;
+  const DAILY_TRANSITION_MS = 1200;
   const CHIMP_COLS_PORTRAIT = 4;
   const CHIMP_ROWS_PORTRAIT = 5;
   const CHIMP_SLOTS = CHIMP_COLS_PORTRAIT * CHIMP_ROWS_PORTRAIT;
@@ -172,6 +173,14 @@
     } catch {}
   }
 
+  function hideToastEl(toast) {
+    toast.classList.remove('show');
+    toast.style.pointerEvents = 'none';
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
   function showToast(msg, actionLabel, onAction) {
     const toast = el('toast');
     if (!toast) return;
@@ -185,7 +194,7 @@
       btn.style.cssText = 'margin-inline-start:10px;min-height:30px;padding:2px 10px;border-radius:999px;background:#fbfaf6;color:#26302b;font-weight:600;border:0;font-size:0.82rem;cursor:pointer;pointer-events:auto;';
       btn.onclick = () => {
         clearTimeout(toastTimer);
-        toast.classList.remove('show');
+        hideToastEl(toast);
         onAction();
       };
       toast.style.pointerEvents = 'auto';
@@ -193,11 +202,14 @@
     } else {
       toast.style.pointerEvents = 'none';
     }
+    if (typeof toast.showPopover === 'function') {
+      try {
+        if (toast.matches(':popover-open')) toast.hidePopover();
+        toast.showPopover();
+      } catch {}
+    }
     toast.classList.add('show');
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-      toast.style.pointerEvents = 'none';
-    }, actionLabel ? 4200 : 1800);
+    toastTimer = setTimeout(() => hideToastEl(toast), actionLabel ? 4200 : 1800);
   }
 
   // Global error escape hatch (never silent white screen).
@@ -322,9 +334,9 @@
     }
   });
 
-  // Scoring formulas (transparent, calm, deterministic)
+  // Scoring formulas (transparent, calm, deterministic; 0 if no valid responses)
   function scoreChimp(maxSpan, clearedRounds) {
-    if (clearedRounds <= 0 || maxSpan < 4) return 22;
+    if (clearedRounds <= 0 || maxSpan < 4) return 0;
     const table = { 4: 44, 5: 58, 6: 70, 7: 82, 8: 90, 9: 96 };
     const base = table[maxSpan] ?? (maxSpan >= 10 ? 100 : 44);
     const bonus = Math.min(4, Math.max(0, clearedRounds - 2));
@@ -332,7 +344,7 @@
   }
 
   function scoreReaction(medianMs, falseStarts) {
-    if (!medianMs || medianMs <= 0) return 25;
+    if (!medianMs || medianMs <= 0) return 0;
     let base;
     if (medianMs <= 190) base = 100;
     else if (medianMs <= 250) base = 100 - ((medianMs - 190) / 60) * 18;
@@ -344,7 +356,7 @@
   }
 
   function scoreFlanker(accuracyPct, incongMs, total) {
-    if (total <= 0) return 25;
+    if (total <= 0) return 0;
     const accPart = Math.max(0, Math.min(100, accuracyPct));
     let speedPart = 65;
     if (incongMs > 0) {
@@ -391,6 +403,7 @@
       level: 4,
       maxCleared: 0,
       clearedRounds: 0,
+      taps: 0,
       streak: 0,
       lives: 3,
       expected: 1,
@@ -447,13 +460,29 @@
   }
 
   // Share helper (R053: accessible on main Trend card and Result view)
+  function getCoffeeInsight(entries) {
+    const pre = entries.filter(e => e.anchor === 'pre-coffee').map(e => e.index);
+    const post = entries.filter(e => e.anchor === 'post-coffee').map(e => e.index);
+    if (!pre.length || !post.length) return null;
+    const preAvg = Math.round(mean(pre));
+    const postAvg = Math.round(mean(post));
+    return { preAvg, postAvg, diff: postAvg - preAvg };
+  }
+
   function buildShareText(entry) {
     const appTitle = tr('appName');
     const url = location.protocol.startsWith('http')
       ? location.origin + location.pathname
       : 'https://peterkuo.github.io/brain-pulse/';
     if (entry) {
-      return `${appTitle} — ${entry.index}/100 (${anchorLabel(entry.anchor)}) · Chimp Lv ${entry.chimpLevel} · RT ${entry.reactionMs} ms · Flanker ${entry.flankerAcc}%\n${url}`;
+      const coffee = getCoffeeInsight(data.history);
+      const coffeeNote = coffee
+        ? ` · ${anchorLabel('post-coffee')} ${coffee.diff >= 0 ? '+' : ''}${coffee.diff} vs ${anchorLabel('pre-coffee')}`
+        : '';
+      const chimpText = entry.chimpLevel ? `Lv ${entry.chimpLevel}` : '--';
+      const rtText = entry.reactionMs ? `${entry.reactionMs} ms` : '--';
+      const flCostText = entry.flankerMs ? ` (${entry.flankerCost >= 0 ? '+' : ''}${entry.flankerCost}ms)` : '';
+      return `${appTitle} — ${entry.index}/100 (${anchorLabel(entry.anchor)}${coffeeNote}) · Chimp ${chimpText} · RT ${rtText} · ${tr('stepFlanker')} ${entry.flankerAcc}%${flCostText}\n${url}`;
     }
     const last = data.history[data.history.length - 1];
     if (last) return buildShareText(last);
@@ -607,13 +636,10 @@
       el('homeRing').style.strokeDashoffset = String(RING_CIRC);
     }
 
-    // Best labels
+    // Best labels (Solo practice cards)
     el('bestChimpLabel').textContent = data.best.chimpLevel ? `Lv ${data.best.chimpLevel}` : 'Lv --';
     el('bestReactionLabel').textContent = data.best.reactionMs ? `${data.best.reactionMs} ms` : '-- ms';
     el('bestFlankerLabel').textContent = data.best.flankerAcc ? `${data.best.flankerAcc}%` : '--%';
-    el('pbChimpVal').textContent = data.best.chimpLevel ? `Lv ${data.best.chimpLevel}` : '--';
-    el('pbReactionVal').textContent = data.best.reactionMs ? `${data.best.reactionMs} ms` : '--';
-    el('pbFlankerVal').textContent = data.best.flankerAcc ? `${data.best.flankerAcc}%` : '--';
 
     // Range buttons
     el('range14').setAttribute('aria-pressed', String(data.prefs.rangeDays === 14));
@@ -622,10 +648,33 @@
     // Trend filter & chart
     el('trendFilter').value = state.filter;
     const cutoff = Date.now() - data.prefs.rangeDays * 86400000;
-    const filtered = data.history.filter(e =>
-      e.ts >= cutoff && (state.filter === 'all' || e.anchor === state.filter)
-    );
+    const inRange = data.history.filter(e => e.ts >= cutoff);
+    const filtered = inRange.filter(e => state.filter === 'all' || e.anchor === state.filter);
     renderChart(filtered);
+
+    // Habit anchor comparison dashboard (replaces duplicate PB row)
+    const avgFor = anchor => {
+      const vals = inRange.filter(e => e.anchor === anchor).map(e => e.index);
+      return vals.length ? Math.round(mean(vals)) : null;
+    };
+    const wakeAvg = avgFor('wake');
+    const preAvg = avgFor('pre-coffee');
+    const postAvg = avgFor('post-coffee');
+    el('avgWakeVal').textContent = wakeAvg !== null ? String(wakeAvg) : '--';
+    el('avgPreCoffeeVal').textContent = preAvg !== null ? String(preAvg) : '--';
+    el('avgPostCoffeeVal').textContent = postAvg !== null ? String(postAvg) : '--';
+    const deltaEl = el('coffeeDeltaBadge');
+    if (preAvg !== null && postAvg !== null) {
+      const diff = postAvg - preAvg;
+      deltaEl.textContent = `${diff >= 0 ? '+' : ''}${diff}`;
+      deltaEl.classList.toggle('neg', diff < 0);
+      deltaEl.hidden = false;
+    } else {
+      deltaEl.hidden = true;
+    }
+
+    // Disable Share button in empty state so users don't share blank history
+    el('shareBtn').disabled = data.history.length === 0;
 
     // Recent list (max 5)
     const list = el('recentList');
@@ -652,7 +701,9 @@
         left.append(tag, dt);
         const right = document.createElement('strong');
         right.dir = 'ltr';
-        right.textContent = `${item.index} · Lv${item.chimpLevel} · ${item.reactionMs}ms`;
+        const lvStr = item.chimpLevel ? `Lv${item.chimpLevel}` : '--';
+        const rtStr = item.reactionMs ? `${item.reactionMs}ms` : '--';
+        right.textContent = `${item.index} · ${lvStr} · ${rtStr}`;
         li.append(left, right);
         list.append(li);
       }
@@ -736,7 +787,7 @@
     stopAllTimers();
     state.mode = 'daily';
     state.lastResult = null;
-    state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
+    state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, taps: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
     state.reaction = { status: 'idle', goAt: 0, trials: [], falseStarts: 0, targetTrials: 5 };
     state.flanker = { centerDir: 'R', congruent: true, stimAt: 0, locked: false, correct: 0, total: 0, congruentMs: [], incongruentMs: [], targetTrials: 99 };
     showView('test');
@@ -751,7 +802,7 @@
     el('progressBar').style.width = '0%';
     showView('test');
     if (mode === 'chimp') {
-      state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
+      state.chimp = { level: 4, maxCleared: 0, clearedRounds: 0, taps: 0, streak: 0, lives: 3, expected: 1, hidden: false, locked: false, tiles: new Map() };
       showStage('chimp');
       updateChimpModeChip();
       renderChimpLives();
@@ -770,32 +821,61 @@
 
   function enterDailyPhase(phase) {
     stopAllTimers();
-    state.phaseStartedAt = performance.now();
     showStage(phase);
     const phaseIdx = phase === 'chimp' ? 0 : phase === 'reaction' ? 1 : 2;
-    const updateClock = () => {
-      const elapsed = performance.now() - state.phaseStartedAt;
-      const remainingTotal = Math.max(0, Math.ceil(((2 - phaseIdx) * DAILY_PHASE_MS + Math.max(0, DAILY_PHASE_MS - elapsed)) / 1000));
-      el('sessionTimer').textContent = `${remainingTotal}s`;
-      const pct = Math.min(100, ((phaseIdx * DAILY_PHASE_MS + Math.min(DAILY_PHASE_MS, elapsed)) / (3 * DAILY_PHASE_MS)) * 100);
-      el('progressBar').style.width = pct.toFixed(1) + '%';
+    const basePct = (phaseIdx / 3) * 100;
+    const startPhaseTimer = () => {
+      state.phaseStartedAt = performance.now();
+      const updateClock = () => {
+        const elapsed = performance.now() - state.phaseStartedAt;
+        const remainingPhase = Math.max(0, Math.ceil(Math.max(0, DAILY_PHASE_MS - elapsed) / 1000));
+        el('sessionTimer').textContent = `${remainingPhase}s`;
+        const pct = Math.min(100, basePct + (Math.min(DAILY_PHASE_MS, elapsed) / DAILY_PHASE_MS) * (100 / 3));
+        el('progressBar').style.width = pct.toFixed(1) + '%';
+      };
+      updateClock();
+      state.tickId = setInterval(updateClock, 200);
+      state.phaseTimerId = setTimeout(() => {
+        if (phase === 'chimp') enterDailyPhase('reaction');
+        else if (phase === 'reaction') enterDailyPhase('flanker');
+        else finishDaily();
+      }, DAILY_PHASE_MS);
     };
-    updateClock();
-    state.tickId = setInterval(updateClock, 200);
-    state.phaseTimerId = setTimeout(() => {
-      if (phase === 'chimp') enterDailyPhase('reaction');
-      else if (phase === 'reaction') enterDailyPhase('flanker');
-      else finishDaily();
-    }, DAILY_PHASE_MS);
 
     if (phase === 'chimp') {
+      startPhaseTimer();
       renderChimpLives();
       nextChimpRound();
     } else if (phase === 'reaction') {
+      // 1.2s anti-misclick buffer so trailing thumb taps from Chimp never trigger False Start
+      state.reaction.status = 'prep';
       renderReactionDots();
-      beginReactionTrial();
+      setReactionVisual('prep', tr('prepTitle'), tr('prepReaction'));
+      el('sessionTimer').textContent = `${Math.round(DAILY_PHASE_MS / 1000)}s`;
+      el('progressBar').style.width = basePct.toFixed(1) + '%';
+      scheduleAux(() => {
+        if (state.view !== 'test' || state.phase !== 'reaction') return;
+        startPhaseTimer();
+        beginReactionTrial();
+      }, DAILY_TRANSITION_MS);
     } else {
-      nextFlankerTrial();
+      // 1.2s anti-misclick buffer before Flanker starts
+      state.flanker.locked = true;
+      const row = el('flankerArrows');
+      row.replaceChildren();
+      const note = document.createElement('span');
+      note.className = 'flanker-prep-note';
+      note.textContent = tr('prepFlanker');
+      row.append(note);
+      el('flankerFeedback').textContent = '';
+      el('flankerFeedback').className = 'flanker-feedback';
+      el('sessionTimer').textContent = `${Math.round(DAILY_PHASE_MS / 1000)}s`;
+      el('progressBar').style.width = basePct.toFixed(1) + '%';
+      scheduleAux(() => {
+        if (state.view !== 'test' || state.phase !== 'flanker') return;
+        startPhaseTimer();
+        nextFlankerTrial();
+      }, DAILY_TRANSITION_MS);
     }
   }
 
@@ -816,6 +896,7 @@
   function renderChimpLives() {
     const wrap = el('chimpLives');
     wrap.replaceChildren();
+    wrap.hidden = state.mode === 'daily';
     if (state.mode === 'daily') return;
     for (let i = 0; i < 3; i++) {
       const dot = document.createElement('span');
@@ -892,6 +973,7 @@
   function handleChimpTap(n, btn) {
     const c = state.chimp;
     if (c.locked || state.soloOver || btn.classList.contains('cleared')) return;
+    c.taps++;
     if (n === c.expected) {
       playTone('ok');
       btn.classList.remove('masked');
@@ -947,10 +1029,10 @@
     stopAllTimers();
     el('chimpGrid').hidden = true;
     el('chimpSoloOver').hidden = false;
-    el('chimpOverLevel').textContent = `Lv ${state.chimp.maxCleared || 4}`;
+    el('chimpOverLevel').textContent = state.chimp.maxCleared ? `Lv ${state.chimp.maxCleared}` : '--';
     el('chimpOverMeta').textContent = tr('chimpOverSummary', {
       rounds: state.chimp.clearedRounds,
-      best: data.best.chimpLevel || 4
+      best: data.best.chimpLevel || '--'
     });
     renderHome();
   }
@@ -977,7 +1059,9 @@
     const icon = el('reactionIcon');
     icon.replaceChildren();
     const svg = makeSvg('svg', { viewBox: '0 0 24 24' });
-    if (status === 'wait') {
+    if (status === 'prep') {
+      svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, stroke: 'currentColor', 'stroke-width': 2, 'stroke-dasharray': '4 3', fill: 'none' }));
+    } else if (status === 'wait') {
       svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, stroke: 'currentColor', 'stroke-width': 2, fill: 'none' }));
     } else if (status === 'go') {
       svg.append(makeSvg('circle', { cx: 12, cy: 12, r: 8, fill: 'currentColor', stroke: 'none' }));
@@ -1157,6 +1241,11 @@
     const r = state.reaction;
     const f = state.flanker;
 
+    const chimpValid = c.clearedRounds > 0;
+    const reactionValid = r.trials.length > 0;
+    const flankerValid = f.total > 0;
+    const incomplete = (!chimpValid && c.taps === 0) || !reactionValid || !flankerValid;
+
     const chimpMax = c.maxCleared || (c.clearedRounds ? 4 : 0);
     const chimpScore = scoreChimp(chimpMax, c.clearedRounds);
     const rtMed = Math.round(median(r.trials));
@@ -1166,19 +1255,13 @@
     const flIncong = Math.round(mean(f.incongruentMs));
     const flCost = flCong && flIncong ? flIncong - flCong : 0;
     const flankerScore = scoreFlanker(flAcc, flIncong || flCong, f.total);
-    const index = Math.round(chimpScore * 0.35 + reactionScore * 0.35 + flankerScore * 0.30);
-
-    const isNewBest = index > data.best.dailyIndex && data.history.length > 0;
-    if (index > data.best.dailyIndex) data.best.dailyIndex = index;
-    if (chimpMax > data.best.chimpLevel) data.best.chimpLevel = chimpMax;
-    if (rtMed && (!data.best.reactionMs || rtMed < data.best.reactionMs)) data.best.reactionMs = rtMed;
-    if (f.total >= 5 && flAcc > data.best.flankerAcc) data.best.flankerAcc = flAcc;
+    const index = incomplete ? 0 : Math.round(chimpScore * 0.35 + reactionScore * 0.35 + flankerScore * 0.30);
 
     const entry = {
       ts: Date.now(),
       anchor: data.prefs.anchor,
       index,
-      chimpLevel: chimpMax || 4,
+      chimpLevel: chimpMax,
       chimpScore,
       reactionMs: rtMed,
       reactionScore,
@@ -1188,39 +1271,83 @@
       flankerScore
     };
 
+    if (incomplete) {
+      state.lastResult = {
+        entry,
+        incomplete: true,
+        valid: { chimp: chimpValid || c.taps > 0, reaction: reactionValid, flanker: flankerValid },
+        isNewBest: false,
+        prevAnchorAvg: null
+      };
+      renderResult(state.lastResult);
+      showView('result');
+      return;
+    }
+
+    const isNewBest = index > data.best.dailyIndex && data.history.length > 0;
+    if (index > data.best.dailyIndex) data.best.dailyIndex = index;
+    if (chimpMax > data.best.chimpLevel) data.best.chimpLevel = chimpMax;
+    if (rtMed && (!data.best.reactionMs || rtMed < data.best.reactionMs)) data.best.reactionMs = rtMed;
+    if (f.total >= 5 && flAcc > data.best.flankerAcc) data.best.flankerAcc = flAcc;
+
     const sameAnchorPrev = data.history.filter(e => e.anchor === entry.anchor);
     data.history.push(entry);
     if (data.history.length > MAX_HISTORY) data.history = data.history.slice(-MAX_HISTORY);
     saveData();
 
-    state.lastResult = { entry, isNewBest, prevAnchorAvg: sameAnchorPrev.length ? Math.round(mean(sameAnchorPrev.map(e => e.index))) : null };
+    state.lastResult = {
+      entry,
+      incomplete: false,
+      valid: { chimp: true, reaction: true, flanker: true },
+      isNewBest,
+      prevAnchorAvg: sameAnchorPrev.length ? Math.round(mean(sameAnchorPrev.map(e => e.index))) : null
+    };
     renderResult(state.lastResult);
     showView('result');
   }
 
   function renderResult(res) {
-    const { entry, isNewBest, prevAnchorAvg } = res;
+    const { entry, incomplete, valid, isNewBest, prevAnchorAvg } = res;
     el('resultAnchorTag').textContent = anchorLabel(entry.anchor);
-    el('resultPbBadge').hidden = !isNewBest;
-    el('resultScore').textContent = String(entry.index);
-    el('resultTier').textContent = tr(tierKey(entry.index));
-    if (prevAnchorAvg !== null) {
-      const diff = entry.index - prevAnchorAvg;
-      const sign = diff > 0 ? '+' : '';
-      el('resultCompare').textContent = tr('compareAnchor', {
-        anchor: anchorLabel(entry.anchor),
-        avg: prevAnchorAvg,
-        diff: `${sign}${diff}`
-      });
+    el('resultPbBadge').hidden = incomplete || !isNewBest;
+    el('resultShare').disabled = Boolean(incomplete);
+    if (incomplete) {
+      el('resultScore').textContent = '--';
+      el('resultTier').textContent = tr('incompleteTitle');
+      el('resultCompare').textContent = tr('incompleteDesc');
     } else {
-      el('resultCompare').textContent = tr('firstAnchorNote');
+      el('resultScore').textContent = String(entry.index);
+      el('resultTier').textContent = tr(tierKey(entry.index));
+      if (prevAnchorAvg !== null) {
+        const diff = entry.index - prevAnchorAvg;
+        const sign = diff > 0 ? '+' : '';
+        el('resultCompare').textContent = tr('compareAnchor', {
+          anchor: anchorLabel(entry.anchor),
+          avg: prevAnchorAvg,
+          diff: `${sign}${diff}`
+        });
+      } else {
+        el('resultCompare').textContent = tr('firstAnchorNote');
+      }
     }
-    el('resChimpVal').textContent = `Lv ${entry.chimpLevel}`;
-    el('resChimpSub').textContent = `${entry.chimpScore}/100`;
-    el('resReactionVal').textContent = entry.reactionMs ? `${entry.reactionMs} ms` : '--';
-    el('resReactionSub').textContent = `${entry.reactionScore}/100`;
-    el('resFlankerVal').textContent = `${entry.flankerAcc}%`;
-    el('resFlankerSub').textContent = `${entry.flankerScore}/100`;
+
+    const vChimp = !incomplete || valid?.chimp;
+    const vReaction = !incomplete || valid?.reaction;
+    const vFlanker = !incomplete || valid?.flanker;
+
+    el('resChimpVal').textContent = vChimp && entry.chimpLevel ? `Lv ${entry.chimpLevel}` : '--';
+    el('resChimpSub').textContent = vChimp ? `${entry.chimpScore}/100` : tr('incompletePhase');
+    el('resReactionVal').textContent = vReaction && entry.reactionMs ? `${entry.reactionMs} ms` : '--';
+    el('resReactionSub').textContent = vReaction && entry.reactionMs ? `${entry.reactionScore}/100` : tr('incompletePhase');
+    el('resFlankerVal').textContent = vFlanker ? `${entry.flankerAcc}%` : '--';
+    if (!vFlanker) {
+      el('resFlankerSub').textContent = tr('incompletePhase');
+    } else if (entry.flankerMs > 0) {
+      const costSign = entry.flankerCost >= 0 ? '+' : '';
+      el('resFlankerSub').textContent = `${entry.flankerScore}/100 · ${costSign}${entry.flankerCost}ms`;
+    } else {
+      el('resFlankerSub').textContent = `${entry.flankerScore}/100`;
+    }
   }
 
   el('resultShare').onclick = () => doShare(state.lastResult?.entry || null);
