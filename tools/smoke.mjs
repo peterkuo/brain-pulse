@@ -1,4 +1,4 @@
-// Lightweight Brain Pulse smoke test (zero external deps, uses Node WebSocket + Edge/Chrome CDP).
+// Lightweight Brain Pulse smoke test (zero external deps, uses Node WebSocket + Chrome CDP).
 import { createServer } from 'node:http';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -15,9 +15,8 @@ const types = {
 
 function findBrowser() {
   const list = [
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
   ];
   return list.find(p => existsSync(p)) || null;
 }
